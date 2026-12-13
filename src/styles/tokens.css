@@ -17,11 +17,11 @@
   --lcd-ink: #143d2e;
   --needle: #9c2f1f;
 
-  --card-bg: rgb(20 60 40 / 0.22);
+  --card-bg: #0e2a1c; /* cor sólida: igual em qualquer ecrã */
   --card-border: rgb(255 255 255 / 0.08);
 
   /* Sem backdrop-filter o vidro continua legível sobre o fundo escuro. */
-  --glass-bg: rgb(225 245 232 / 0.09);
+  --glass-bg: #21392d;
   --glass-border: rgb(255 255 255 / 0.22);
   --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 0 24px rgb(255 255 255 / 0.04);
   --glass-sheen: linear-gradient(155deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 42%);

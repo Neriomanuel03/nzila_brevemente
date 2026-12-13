@@ -14,41 +14,32 @@ export const normalizeEmail = (email: string) => email.replace(/\s+/g, '').toLow
 export const isValidEmail = (email: string) =>
   email.length <= MAX_EMAIL && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
 
-const FAILED = 'Não foi possível guardar a inscrição. Tenta novamente daqui a pouco.';
+const FAILED = 'Não foi possível confirmar a inscrição. Tenta novamente daqui a pouco.';
 
 /**
- * Único ponto de ligação ao serviço de gravação.
- * Só termina sem erro quando o servidor confirma (resposta `true`).
+ * Envia a inscrição para o Google Apps Script (ver google/Code.gs).
+ * Só termina sem erro quando o servidor confirma a gravação.
  */
-export async function subscribeToLaunch(input: SubscribeInput): Promise<void> {
-  const url = import.meta.env.VITE_SUPABASE_URL;
-  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) {
-    throw new SubscribeError(
-      'As inscrições ainda não estão disponíveis. O teu email não foi guardado.',
-    );
+export async function subscribeToLaunch(input: SubscribeInput): Promise<{ emailSent: boolean }> {
+  const url = import.meta.env.VITE_SUBSCRIBE_URL;
+  if (!url) {
+    throw new SubscribeError('As inscrições ainda não estão disponíveis. O teu email não foi guardado.');
   }
 
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', apikey: key };
-  // As chaves antigas "anon" são JWT e também vão no Authorization.
-  if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
-
-  let confirmed: unknown;
+  let result: { ok?: unknown; emailSent?: unknown };
   try {
-    const response = await fetch(`${url.replace(/\/$/, '')}/rest/v1/rpc/subscribe_to_launch`, {
+    const response = await fetch(url, {
       method: 'POST',
-      headers,
-      body: JSON.stringify({
-        p_email: normalizeEmail(input.email),
-        p_consent: input.consent,
-        p_website: input.website,
-      }),
-      signal: AbortSignal.timeout(10_000),
+      // text/plain evita o pedido "preflight", que o Apps Script não suporta.
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ ...input, email: normalizeEmail(input.email) }),
+      signal: AbortSignal.timeout(20_000),
     });
-    if (!response.ok) throw new SubscribeError(FAILED);
-    confirmed = await response.json();
+    if (!response.ok) throw new Error('resposta inválida');
+    result = await response.json();
   } catch {
     throw new SubscribeError(FAILED);
   }
-  if (confirmed !== true) throw new SubscribeError(FAILED);
+  if (result?.ok !== true) throw new SubscribeError(FAILED);
+  return { emailSent: result.emailSent === true };
 }

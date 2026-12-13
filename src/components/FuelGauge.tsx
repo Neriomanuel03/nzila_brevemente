@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { FuelPath } from './icons';
 
 const CX = 120;
@@ -17,11 +18,29 @@ export function FuelGauge({ level }: { level: number }) {
   const start = point(0, 100);
   const end = point(1, 100);
 
+  // Entrada: o ponteiro fica no E até o medidor aparecer no ecrã.
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setVisible(true);
+        observer.disconnect(); // acontece só uma vez
+      },
+      { threshold: 0.6 }, // 60% do medidor à vista
+    );
+    observer.observe(ref.current!);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
+      ref={ref}
       className="gauge"
       role="meter"
-      aria-label="Combustível até ao lançamento"
+      aria-label="Nível do depósito"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}
@@ -43,7 +62,7 @@ export function FuelGauge({ level }: { level: number }) {
         <g className="gauge__pump" transform="translate(109 64) scale(0.92)">
           <FuelPath />
         </g>
-        <g className="gauge__needle" style={{ transform: `rotate(${clamped * 180 - 90}deg)` }}>
+        <g className="gauge__needle" style={{ transform: `rotate(${(visible ? clamped : 0) * 180 - 90}deg)` }}>
           <polygon points={`${CX - 3.5},${CY} ${CX},${CY - 82} ${CX + 3.5},${CY}`} />
         </g>
         <circle className="gauge__hub" cx={CX} cy={CY} r="10" />

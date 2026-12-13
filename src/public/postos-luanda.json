@@ -1,0 +1,6 @@
+[out:json][timeout:60];
+(
+  node["amenity"="fuel"]["access"!="private"](-9.2,13.0,-8.65,13.65);
+  way["amenity"="fuel"]["access"!="private"](-9.2,13.0,-8.65,13.65);
+);
+out center tags;

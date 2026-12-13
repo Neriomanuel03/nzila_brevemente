@@ -161,7 +161,7 @@ h1 { margin: 0 0 12px; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.1; t
 .gauge__needle {
   fill: var(--needle);
   transform-origin: 120px 118px;
-  transition: transform 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
+  transition: transform 1.6s cubic-bezier(0.3, 0.7, 0.2, 1); /* duração da subida */
 }
 .gauge__hub { fill: var(--lcd-ink); }
 .gauge__pin { fill: var(--lcd); }
@@ -237,3 +237,28 @@ h1 { margin: 0 0 12px; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.1; t
 .accent { color: var(--gold); }
 .panel__header, .unit__label { text-transform: uppercase; }
 .gauge__label { font-family: var(--font-text); font-weight: 700; }
+
+/* Botão "Avisa-me": enche como um depósito. Anima só transform e opacity. */
+.notify button.pump-button { position: relative; overflow: hidden; min-width: 180px; }
+.pump-button__label { position: relative; display: inline-flex; align-items: center; gap: 8px; }
+.pump-button__fuel {
+  position: absolute;
+  inset: 0;
+  background: var(--green);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.notify button.pump-button:disabled { opacity: 1; }
+.pump-button--sending .pump-button__fuel { animation: abastecer 6s cubic-bezier(0.1, 0.7, 0.3, 1) forwards; }
+.pump-button--sending .icon { animation: bombear 0.5s ease-in-out infinite alternate; }
+.pump-button--success .pump-button__fuel { transform: scaleX(1); transition: transform 0.4s ease-out; }
+.pump-button--success .pump-button__label { animation: atestado 0.5s ease-out; }
+.notify input:disabled { opacity: 0.6; }
+
+@keyframes abastecer { to { transform: scaleX(0.9); } } /* só chega ao fim quando o servidor confirma */
+@keyframes bombear { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@keyframes atestado { 50% { transform: scale(1.12); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pump-button__fuel, .pump-button__label, .pump-button .icon { animation: none !important; transition: none !important; }
+}

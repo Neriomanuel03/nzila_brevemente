@@ -1,4 +1,5 @@
-import { INITIAL_MS, splitTime } from '../lib/countdown';
+import { splitTime } from '../lib/countdown';
+import { gaugeLevel } from '../lib/gauge';
 import { useCountdown } from '../lib/useCountdown';
 import { FuelGauge } from './FuelGauge';
 import { FuelIcon } from './icons';
@@ -34,7 +35,7 @@ export function CountdownPanel() {
           <TimeUnit value={minutes} label="Minutos" />
           <TimeUnit value={seconds} label="Segundos" />
         </div>
-        <FuelGauge level={remaining / INITIAL_MS} />
+        <FuelGauge level={gaugeLevel(Date.now())} />
       </div>
     </div>
   );
